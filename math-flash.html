@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Flash - Multiplication Master</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            color: #4c51bf;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            min-width: 80px;
+        }
+        
+        .timer {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+        
+        .score {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+        
+        .combo {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+        
+        .question-area {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            border-radius: 20px;
+            padding: 40px 20px;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .question {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #2d3748;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .bonus-indicator {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            animation: pulse 1s infinite;
+        }
+        
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .answer-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .answer-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .answer-btn.correct {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            animation: correctPulse 0.6s ease;
+        }
+        
+        .answer-btn.wrong {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            animation: shake 0.5s ease;
+        }
+        
+        .start-screen, .end-screen {
+            text-align: center;
+        }
+        
+        .start-btn, .try-again-btn {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 25px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 10px;
+        }
+        
+        .start-btn:hover, .try-again-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: 800;
+            color: #43e97b;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .leaderboard {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .leaderboard h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .score-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 15px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .score-entry.current {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+        }
+        
+        .new-record {
+            color: #f093fb;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 20px 0;
+            animation: newRecordGlow 2s infinite;
+        }
+        
+        .bonus-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #f093fb, #f5576c, #43e97b, #38f9d7);
+            opacity: 0;
+            pointer-events: none;
+            animation: bonusFlash 1s ease;
+        }
+        
+        .multiplier-display {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s ease;
+        }
+        
+        .multiplier-display.active {
+            opacity: 1;
+            transform: scale(1);
+            animation: multiplierPulse 0.5s ease;
+        }
+        
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes newRecordGlow {
+            0%, 100% { text-shadow: 0 0 10px #f093fb; }
+            50% { text-shadow: 0 0 20px #f093fb, 0 0 30px #f5576c; }
+        }
+        
+        @keyframes bonusFlash {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.3; }
+        }
+        
+        @keyframes multiplierPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .question {
+                font-size: 2.5rem;
+            }
+            
+            .answers {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="multiplier-display" id="multiplierDisplay">x3 Triple Score!</div>
+        <div class="bonus-effect" id="bonusEffect"></div>
+        <div class="feedback" id="feedback"></div>
+        
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <h1 class="title">🎯 Math Flash</h1>
+            <p style="font-size: 1.3rem; color: #4a5568; margin: 20px 0;">Master your multiplication tables (2-9)!</p>
+            <p style="font-size: 1.1rem; color: #718096; margin-bottom: 30px;">Answer quickly to build combos and earn bonus rewards!</p>
+            <button class="start-btn" onclick="startGame()">🚀 Start Playing!</button>
+        </div>
+        
+        <!-- Game Screen -->
+        <div id="gameScreen" class="hidden">
+            <div class="game-header">
+                <h1 class="title">🎯 Math Flash</h1>
+                <div class="stats">
+                    <div class="stat-item timer">⏰ <span id="timeLeft">60</span>s</div>
+                    <div class="stat-item score">⭐ <span id="currentScore">0</span></div>
+                    <div class="stat-item combo">🔥 <span id="currentCombo">0</span>x</div>
+                </div>
+            </div>
+            
+            <div class="question-area">
+                <div class="bonus-indicator hidden" id="bonusIndicator">🎁 BONUS QUESTION!</div>
+                <div class="question" id="questionText">7 × 8 = ?</div>
+                <div class="answers" id="answersContainer">
+                    <button class="answer-btn" onclick="selectAnswer(0)">56</button>
+                    <button class="answer-btn" onclick="selectAnswer(1)">48</button>
+                    <button class="answer-btn" onclick="selectAnswer(2)">54</button>
+                    <button class="answer-btn" onclick="selectAnswer(3)">64</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- End Screen -->
+        <div id="endScreen" class="hidden">
+            <h1 class="title">🎉 Game Over!</h1>
+            <div class="new-record hidden" id="newRecord">✨ NEW HIGH SCORE! ✨</div>
+            <div style="font-size: 1.5rem; margin: 20px 0; color: #4a5568;">
+                Final Score: <span style="color: #4c51bf; font-weight: 800;" id="finalScore">0</span>
+            </div>
+            <div style="font-size: 1.3rem; margin: 10px 0; color: #4a5568;">
+                Best Combo: <span style="color: #f093fb; font-weight: 700;" id="bestCombo">0</span>x
+            </div>
+            
+            <div class="leaderboard">
+                <h3>🏆 Top Scores</h3>
+                <div id="leaderboardList"></div>
+            </div>
+            
+            <button class="try-again-btn" onclick="startGame()">🔄 Try Again!</button>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            score: 0,
+            combo: 0,
+            timeLeft: 60,
+            currentQuestion: null,
+            correctAnswer: 0,
+            gameTimer: null,
+            bonusQuestionsUsed: 0,
+            maxBonusQuestions: 2,
+            tripleScoreTimeLeft: 0,
+            tripleScoreTimer: null
+        };
+        
+        let leaderboard = JSON.parse(localStorage.getItem('mathFlashLeaderboard')) || [];
+        
+        const feedbackMessages = [
+            "Great! 🌟", "Amazing! 🎉", "Awesome! 🚀", "Perfect! ✨", 
+            "Fantastic! 🎯", "Brilliant! 💫", "Excellent! 🏆", "Superb! 🌈"
+        ];
+        
+        function startGame() {
+            // Reset game state
+            gameState = {
+                score: 0,
+                combo: 0,
+                timeLeft: 60,
+                currentQuestion: null,
+                correctAnswer: 0,
+                gameTimer: null,
+                bonusQuestionsUsed: 0,
+                maxBonusQuestions: 2,
+                tripleScoreTimeLeft: 0,
+                tripleScoreTimer: null
+            };
+            
+            // Show game screen
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            
+            // Start timer
+            gameState.gameTimer = setInterval(updateTimer, 1000);
+            
+            // Generate first question
+            generateQuestion();
+            updateDisplay();
+        }
+        
+        function generateQuestion() {
+            const isBonus = Math.random() < 0.15 && gameState.bonusQuestionsUsed < gameState.maxBonusQuestions;
+            
+            if (isBonus) {
+                gameState.bonusQuestionsUsed++;
+                document.getElementById('bonusIndicator').classList.remove('hidden');
+            } else {
+                document.getElementById('bonusIndicator').classList.add('hidden');
+            }
+            
+            // Generate multiplication (2-9 tables only)
+            const num1 = Math.floor(Math.random() * 8) + 2; // 2-9
+            const num2 = Math.floor(Math.random() * 8) + 2; // 2-9
+            const correctAnswer = num1 * num2;
+            
+            gameState.correctAnswer = correctAnswer;
+            gameState.currentQuestion = { num1, num2, isBonus };
+            
+            // Generate wrong answers
+            const wrongAnswers = [];
+            while (wrongAnswers.length < 3) {
+                let wrong = correctAnswer + (Math.floor(Math.random() * 20) - 10);
+                if (wrong !== correctAnswer && wrong > 0 && !wrongAnswers.includes(wrong)) {
+                    wrongAnswers.push(wrong);
+                }
+            }
+            
+            // Mix answers
+            const allAnswers = [correctAnswer, ...wrongAnswers];
+            const shuffled = allAnswers.sort(() => Math.random() - 0.5);
+            gameState.correctAnswerIndex = shuffled.indexOf(correctAnswer);
+            
+            // Update display
+            document.getElementById('questionText').textContent = `${num1} × ${num2} = ?`;
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach((btn, index) => {
+                btn.textContent = shuffled[index];
+                btn.className = 'answer-btn';
+                btn.disabled = false;
+            });
+        }
+        
+        function selectAnswer(selectedIndex) {
+            const buttons = document.querySelectorAll('.answer-btn');
+            const isCorrect = selectedIndex === gameState.correctAnswerIndex;
+            
+            // Disable all buttons
+            buttons.forEach(btn => btn.disabled = true);
+            
+            if (isCorrect) {
+                buttons[selectedIndex].classList.add('correct');
+                gameState.combo++;
+                
+                // Calculate score with combo multiplier
+                let baseScore = gameState.currentQuestion.isBonus ? 100 : 50;
+                let comboMultiplier = Math.min(gameState.combo, 10);
+                let tripleMultiplier = gameState.tripleScoreTimeLeft > 0 ? 3 : 1;
+                let scoreGain = baseScore * comboMultiplier * tripleMultiplier;
+                
+                gameState.score += scoreGain;
+                
+                // Handle bonus rewards
+                if (gameState.currentQuestion.isBonus) {
+                    handleBonusReward();
+                }
+                
+                // Show feedback
+                showFeedback(feedbackMessages[Math.floor(Math.random() * feedbackMessages.length)]);
+                
+                setTimeout(() => {
+                    generateQuestion();
+                    updateDisplay();
+                }, 1000);
+                
+            } else {
+                buttons[selectedIndex].classList.add('wrong');
+                buttons[gameState.correctAnswerIndex].classList.add('correct');
+                gameState.combo = 0;
+                
+                setTimeout(() => {
+                    generateQuestion();
+                    updateDisplay();
+                }, 1500);
+            }
+        }
+        
+        function handleBonusReward() {
+            const rewards = ['time', 'points', 'triple'];
+            const reward = rewards[Math.floor(Math.random() * rewards.length)];
+            
+            const bonusEffect = document.getElementById('bonusEffect');
+            bonusEffect.style.animation = 'bonusFlash 1s ease';
+            
+            switch (reward) {
+                case 'time':
+                    gameState.timeLeft += 10;
+                    showFeedback('⏰ +10 Seconds!');
+                    break;
+                case 'points':
+                    const bonusPoints = Math.floor(Math.random() * 300) + 200;
+                    gameState.score += bonusPoints;
+                    showFeedback(`💰 +${bonusPoints} Points!`);
+                    break;
+                case 'triple':
+                    gameState.tripleScoreTimeLeft = 5;
+                    if (gameState.tripleScoreTimer) clearInterval(gameState.tripleScoreTimer);
+                    gameState.tripleScoreTimer = setInterval(() => {
+                        gameState.tripleScoreTimeLeft--;
+                        if (gameState.tripleScoreTimeLeft <= 0) {
+                            clearInterval(gameState.tripleScoreTimer);
+                            document.getElementById('multiplierDisplay').classList.remove('active');
+                        }
+                    }, 1000);
+                    document.getElementById('multiplierDisplay').classList.add('active');
+                    showFeedback('🔥 Triple Score!');
+                    break;
+            }
+        }
+        
+        function showFeedback(message) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.style.opacity = '1';
+            feedback.style.transform = 'translate(-50%, -50%) scale(1.2)';
+            
+            setTimeout(() => {
+                feedback.style.opacity = '0';
+                feedback.style.transform = 'translate(-50%, -50%) scale(1)';
+            }, 800);
+        }
+        
+        function updateTimer() {
+            gameState.timeLeft--;
+            if (gameState.timeLeft <= 0) {
+                endGame();
+            }
+            updateDisplay();
+        }
+        
+        function updateDisplay() {
+            document.getElementById('timeLeft').textContent = gameState.timeLeft;
+            document.getElementById('currentScore').textContent = gameState.score;
+            document.getElementById('currentCombo').textContent = gameState.combo;
+        }
+        
+        function endGame() {
+            clearInterval(gameState.gameTimer);
+            if (gameState.tripleScoreTimer) clearInterval(gameState.tripleScoreTimer);
+            
+            // Update leaderboard
+            const newEntry = {
+                score: gameState.score,
+                combo: gameState.combo,
+                date: new Date().toLocaleDateString()
+            };
+            
+            leaderboard.push(newEntry);
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 5); // Keep top 5
+            localStorage.setItem('mathFlashLeaderboard', JSON.stringify(leaderboard));
+            
+            // Check for new record
+            const isNewRecord = leaderboard[0].score === gameState.score;
+            
+            // Show end screen
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('bestCombo').textContent = gameState.combo;
+            
+            if (isNewRecord) {
+                document.getElementById('newRecord').classList.remove('hidden');
+            }
+            
+            // Update leaderboard display
+            const leaderboardList = document.getElementById('leaderboardList');
+            leaderboardList.innerHTML = '';
+            leaderboard.forEach((entry, index) => {
+                const div = document.createElement('div');
+                div.className = 'score-entry';
+                if (entry.score === gameState.score && index === 0) {
+                    div.classList.add('current');
+                }
+                div.innerHTML = `
+                    <span>#${index + 1} - ${entry.score} pts</span>
+                    <span>Combo: ${entry.combo}x</span>
+                `;
+                leaderboardList.appendChild(div);
+            });
+        }
+        
+        // Initialize the game
+        document.addEventListener('DOMContentLoaded', function() {
+            // Game is ready to start
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'969eb5b22617ea29',t:'MTc1NDMxNzM3Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
